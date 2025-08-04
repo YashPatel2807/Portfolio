@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portfolio Admin Panel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: {
+                50: "#eff6ff",
+                100: "#dbeafe",
+                200: "#bfdbfe",
+                300: "#93c5fd",
+                400: "#60a5fa",
+                500: "#3b82f6",
+                600: "#2563eb",
+                700: "#1d4ed8",
+                800: "#1e40af",
+                900: "#1e3a8a",
+              },
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body class="bg-gray-50">
+    <div class="min-h-screen">
+      <!-- Header -->
+      <header class="bg-white shadow-sm border-b">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex justify-between items-center py-6">
+            <h1 class="text-2xl font-bold text-gray-900">
+              Portfolio Admin Panel
+            </h1>
+            <div id="loginSection" class="hidden">
+              <button
+                onclick="showLoginForm()"
+                class="bg-primary-600 text-white px-4 py-2 rounded-lg hover:bg-primary-700"
+              >
+                Login
+              </button>
+            </div>
+            <div id="userSection" class="hidden">
+              <span id="userEmail" class="text-gray-700 mr-4"></span>
+              <button
+                onclick="logout()"
+                class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700"
+              >
+                Logout
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Login Form -->
+      <div
+        id="loginForm"
+        class="hidden max-w-md mx-auto mt-8 p-6 bg-white rounded-lg shadow-md"
+      >
+        <h2 class="text-xl font-semibold mb-4">Admin Login</h2>
+        <form onsubmit="handleLogin(event)">
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-700 mb-2"
+              >Email</label
+            >
+            <input
+              type="email"
+              id="loginEmail"
+              required
+              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
+            />
+          </div>
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-700 mb-2"
+              >Password</label
+            >
+            <input
+              type="password"
+              id="loginPassword"
+              required
+              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
+            />
+          </div>
+          <button
+            type="submit"
+            class="w-full bg-primary-600 text-white py-2 px-4 rounded-md hover:bg-primary-700"
+          >
+            Login
+          </button>
+        </form>
+      </div>
+
+      <!-- Dashboard -->
+      <div
+        id="dashboard"
+        class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8"
+      >
+        <!-- Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+          <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-lg font-semibold text-gray-900">Total Projects</h3>
+            <p id="totalProjects" class="text-3xl font-bold text-primary-600">
+              -
+            </p>
+          </div>
+          <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-lg font-semibold text-gray-900">
+              Featured Projects
+            </h3>
+            <p
+              id="featuredProjects"
+              class="text-3xl font-bold text-primary-600"
+            >
+              -
+            </p>
+          </div>
+          <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-lg font-semibold text-gray-900">Total Messages</h3>
+            <p id="totalMessages" class="text-3xl font-bold text-primary-600">
+              -
+            </p>
+          </div>
+          <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-lg font-semibold text-gray-900">Unread Messages</h3>
+            <p id="unreadMessages" class="text-3xl font-bold text-primary-600">
+              -
+            </p>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="bg-white rounded-lg shadow">
+          <div class="border-b border-gray-200">
+            <nav class="-mb-px flex space-x-8 px-6">
+              <button
+                onclick="showTab('projects')"
+                id="projectsTab"
+                class="tab-button py-4 px-1 border-b-2 font-medium text-sm border-primary-500 text-primary-600"
+              >
+                Projects
+              </button>
+              <button
+                onclick="showTab('contacts')"
+                id="contactsTab"
+                class="tab-button py-4 px-1 border-b-2 font-medium text-sm border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+              >
+                Contact Messages
+              </button>
+            </nav>
+          </div>
+
+          <!-- Projects Tab -->
+          <div id="projectsContent" class="p-6">
+            <div class="flex justify-between items-center mb-6">
+              <h2 class="text-xl font-semibold text-gray-900">Projects</h2>
+              <button
+                onclick="showAddProjectForm()"
+                class="bg-primary-600 text-white px-4 py-2 rounded-lg hover:bg-primary-700"
+              >
+                Add Project
+              </button>
+            </div>
+            <div id="projectsList" class="space-y-4">
+              <!-- Projects will be loaded here -->
+            </div>
+          </div>
+
+          <!-- Contacts Tab -->
+          <div id="contactsContent" class="hidden p-6">
+            <h2 class="text-xl font-semibold text-gray-900 mb-6">
+              Contact Messages
+            </h2>
+            <div id="contactsList" class="space-y-4">
+              <!-- Contacts will be loaded here -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let authToken = localStorage.getItem("authToken");
+      let currentTab = "projects";
+
+      // Check authentication on load
+      window.onload = function () {
+        if (authToken) {
+          checkAuth();
+        } else {
+          showLoginSection();
+        }
+      };
+
+      function showLoginSection() {
+        document.getElementById("loginSection").classList.remove("hidden");
+        document.getElementById("userSection").classList.add("hidden");
+        document.getElementById("dashboard").classList.add("hidden");
+        document.getElementById("loginForm").classList.add("hidden");
+      }
+
+      function showLoginForm() {
+        document.getElementById("loginForm").classList.remove("hidden");
+      }
+
+      function showDashboard() {
+        document.getElementById("loginSection").classList.add("hidden");
+        document.getElementById("userSection").classList.remove("hidden");
+        document.getElementById("dashboard").classList.remove("hidden");
+        document.getElementById("loginForm").classList.add("hidden");
+        loadDashboard();
+      }
+
+      async function handleLogin(event) {
+        event.preventDefault();
+        const email = document.getElementById("loginEmail").value;
+        const password = document.getElementById("loginPassword").value;
+
+        try {
+          const response = await fetch("/api/admin/login", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ email, password }),
+          });
+
+          const data = await response.json();
+
+          if (data.success) {
+            authToken = data.data.token;
+            localStorage.setItem("authToken", authToken);
+            document.getElementById("userEmail").textContent = email;
+            showDashboard();
+          } else {
+            alert("Login failed: " + data.message);
+          }
+        } catch (error) {
+          alert("Login failed: " + error.message);
+        }
+      }
+
+      async function checkAuth() {
+        try {
+          const response = await fetch("/api/admin/profile", {
+            headers: {
+              Authorization: `Bearer ${authToken}`,
+            },
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+            document.getElementById("userEmail").textContent = data.data.email;
+            showDashboard();
+          } else {
+            localStorage.removeItem("authToken");
+            showLoginSection();
+          }
+        } catch (error) {
+          localStorage.removeItem("authToken");
+          showLoginSection();
+        }
+      }
+
+      function logout() {
+        localStorage.removeItem("authToken");
+        authToken = null;
+        showLoginSection();
+      }
+
+      async function loadDashboard() {
+        try {
+          const response = await fetch("/api/admin/dashboard", {
+            headers: {
+              Authorization: `Bearer ${authToken}`,
+            },
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+            updateStats(data.data);
+          }
+        } catch (error) {
+          console.error("Error loading dashboard:", error);
+        }
+
+        loadProjects();
+        loadContacts();
+      }
+
+      function updateStats(data) {
+        document.getElementById("totalProjects").textContent =
+          data.projects.totalProjects || 0;
+        document.getElementById("featuredProjects").textContent =
+          data.projects.featuredProjects || 0;
+        document.getElementById("totalMessages").textContent =
+          data.contacts.totalMessages || 0;
+        document.getElementById("unreadMessages").textContent =
+          data.contacts.unreadMessages || 0;
+      }
+
+      async function loadProjects() {
+        try {
+          const response = await fetch("/api/projects");
+          const data = await response.json();
+
+          if (data.success) {
+            displayProjects(data.data);
+          }
+        } catch (error) {
+          console.error("Error loading projects:", error);
+        }
+      }
+
+      function displayProjects(projects) {
+        const container = document.getElementById("projectsList");
+        container.innerHTML = projects
+          .map(
+            (project) => `
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="font-semibold text-gray-900">${
+                              project.title
+                            }</h3>
+                            <p class="text-gray-600 text-sm">${
+                              project.shortDescription
+                            }</p>
+                            <div class="flex flex-wrap gap-2 mt-2">
+                                ${project.technologies
+                                  .map(
+                                    (tech) =>
+                                      `<span class="bg-primary-100 text-primary-800 text-xs px-2 py-1 rounded">${tech}</span>`
+                                  )
+                                  .join("")}
+                            </div>
+                        </div>
+                        <div class="flex space-x-2">
+                            <span class="px-2 py-1 text-xs rounded ${
+                              project.status === "completed"
+                                ? "bg-green-100 text-green-800"
+                                : project.status === "in-progress"
+                                ? "bg-yellow-100 text-yellow-800"
+                                : "bg-blue-100 text-blue-800"
+                            }">${project.status}</span>
+                            ${
+                              project.featured
+                                ? '<span class="px-2 py-1 text-xs rounded bg-purple-100 text-purple-800">Featured</span>'
+                                : ""
+                            }
+                        </div>
+                    </div>
+                </div>
+            `
+          )
+          .join("");
+      }
+
+      async function loadContacts() {
+        try {
+          const response = await fetch("/api/contact", {
+            headers: {
+              Authorization: `Bearer ${authToken}`,
+            },
+          });
+          const data = await response.json();
+
+          if (data.success) {
+            displayContacts(data.data);
+          }
+        } catch (error) {
+          console.error("Error loading contacts:", error);
+        }
+      }
+
+      function displayContacts(contacts) {
+        const container = document.getElementById("contactsList");
+        container.innerHTML = contacts
+          .map(
+            (contact) => `
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="font-semibold text-gray-900">${
+                              contact.name
+                            }</h3>
+                            <p class="text-gray-600 text-sm">${
+                              contact.email
+                            }</p>
+                            <p class="text-gray-900 mt-1">${contact.subject}</p>
+                            <p class="text-gray-600 text-sm mt-1">${contact.message.substring(
+                              0,
+                              100
+                            )}...</p>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="px-2 py-1 text-xs rounded ${
+                              contact.status === "unread"
+                                ? "bg-red-100 text-red-800"
+                                : contact.status === "read"
+                                ? "bg-blue-100 text-blue-800"
+                                : "bg-green-100 text-green-800"
+                            }">${contact.status}</span>
+                            <span class="text-xs text-gray-500">${new Date(
+                              contact.createdAt
+                            ).toLocaleDateString()}</span>
+                        </div>
+                    </div>
+                </div>
+            `
+          )
+          .join("");
+      }
+
+      function showTab(tab) {
+        currentTab = tab;
+
+        // Update tab buttons
+        document.querySelectorAll(".tab-button").forEach((btn) => {
+          btn.classList.remove("border-primary-500", "text-primary-600");
+          btn.classList.add("border-transparent", "text-gray-500");
+        });
+
+        if (tab === "projects") {
+          document
+            .getElementById("projectsTab")
+            .classList.add("border-primary-500", "text-primary-600");
+          document
+            .getElementById("projectsTab")
+            .classList.remove("border-transparent", "text-gray-500");
+          document.getElementById("projectsContent").classList.remove("hidden");
+          document.getElementById("contactsContent").classList.add("hidden");
+        } else {
+          document
+            .getElementById("contactsTab")
+            .classList.add("border-primary-500", "text-primary-600");
+          document
+            .getElementById("contactsTab")
+            .classList.remove("border-transparent", "text-gray-500");
+          document.getElementById("contactsContent").classList.remove("hidden");
+          document.getElementById("projectsContent").classList.add("hidden");
+        }
+      }
+    </script>
+  </body>
+</html>
